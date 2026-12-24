@@ -95,6 +95,12 @@ static intptr_t gEdgeColOrig  = 0;           // g_iEdgeColOrig
 
 static bool gReady          = false;  // NPPN_READY seen (host menu exists)
 static bool gRulerNoteShown = false;  // show the ruler limitation note once
+static bool gStaleEdges     = false;  // highlight was disabled this session:
+                                      // on macOS every tab is its OWN editor
+                                      // view (not two shared views like
+                                      // Windows), so tabs visited while the
+                                      // highlight was on still carry our
+                                      // EDGE_LINE; heal each as it's activated
 
 // ── platform helpers ─────────────────────────────────────────────────────────
 static NppHandle getCurScintilla() {
@@ -249,9 +255,13 @@ static void colHi(bool enable) {
     gIsActiveHi = enable;
     NppHandle h = getCurScintilla();
     if (enable) {
+        gStaleEdges = false;
         sci(h, SCI_SETEDGEMODE, (uintptr_t)EDGE_LINE);
         setColHi(h);
     } else {
+        // resetEdge() only reaches the currently visible editor(s); other
+        // tabs keep their edge line until activated (see gStaleEdges).
+        gStaleEdges = true;
         resetEdge();
     }
 }
@@ -508,6 +518,11 @@ extern "C" NPP_EXPORT void beNotified(SCNotification *n) {
         case NPPN_BUFFERACTIVATED:
             // Re-apply per-buffer editor settings (verbatim).
             doBufferSets();
+            // macOS divergence: tabs are separate editor views, so a tab that
+            // got our EDGE_LINE while the highlight was on keeps it after the
+            // highlight is turned off. Heal such tabs as they come forward.
+            if (!gIsActiveHi && gStaleEdges)
+                resetEdge();
             break;
 
         case NPPN_SHUTDOWN:
