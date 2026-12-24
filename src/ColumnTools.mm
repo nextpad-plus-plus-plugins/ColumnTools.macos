@@ -387,14 +387,14 @@ static void doBufferSets() {
     [v addSubview:note];
 
     // Version → GitHub link (IDC_STC_VER SysLink in the .rc).
-    NSButton *link = [NSButton buttonWithTitle:@"Column Tools 1.4.5 (macOS)"
+    NSButton *link = [NSButton buttonWithTitle:@"Column Tools 1.0.0 (macOS)"
                                         target:self action:@selector(openGitHub:)];
     link.bezelStyle = NSBezelStyleInline;
     link.bordered = NO;
     NSDictionary *attrs = @{ NSForegroundColorAttributeName: [NSColor linkColor],
                              NSUnderlineStyleAttributeName: @(NSUnderlineStyleSingle) };
     link.attributedTitle = [[NSAttributedString alloc]
-        initWithString:@"Column Tools 1.4.5 (macOS)" attributes:attrs];
+        initWithString:@"Column Tools 1.0.0 (macOS)" attributes:attrs];
     link.frame = NSMakeRect(16, 14, 220, 20);
     [v addSubview:link];
 
